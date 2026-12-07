@@ -1,0 +1,140 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#151D40" />
+  <title>AI Data Analyst Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">AI</div><div><div class="brand-name">Data Analyst</div><div class="brand-sub">EDA + Smart Chat</div></div></div>
+      <nav class="nav">
+        <button class="nav-item active" data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>
+        <button class="nav-item" data-tab="quality"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.8v5.4c0 4.2-2.9 7.6-7 8.8-4.1-1.2-7-4.6-7-8.8V6.3l7-2.8z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg><span>Data Quality</span></button>
+        <button class="nav-item" data-tab="charts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7.5" y="12" width="3" height="5.5" rx=".6"/><rect x="12.5" y="8" width="3" height="9.5" rx=".6"/><rect x="17.5" y="10.5" width="2" height="7" rx=".6"/></svg><span>Charts</span></button>
+        <button class="nav-item" data-tab="insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6L5.7 9.8l4.6-1.7L12 3.5z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"/></svg><span>Insights</span></button>
+        <button class="nav-item" data-tab="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h14a1.5 1.5 0 011.5 1.5v8a1.5 1.5 0 01-1.5 1.5h-7l-4.5 3.5V16.5H5A1.5 1.5 0 013.5 15V7A1.5 1.5 0 015 5.5z"/></svg><span>AI Chat</span></button>
+      </nav>
+      <div class="sidebar-foot muted small">Upload once, explore, then ask anything in chat.</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Understand your data fast</h1>
+          <p class="muted">Automatic EDA, charts, insights, and a chat that can answer questions about your dataset.</p>
+        </div>
+        <div class="topbar-right">
+          <div id="activeDatasetPill" class="dataset-pill">No dataset</div>
+          <div id="apiStatus" class="pill pending">API: checking...</div>
+        </div>
+      </header>
+
+      <section id="tab-overview" class="tab active">
+        <section class="panel upload-panel">
+          <div>
+            <h2>Dataset</h2>
+            <p class="muted small">Upload a CSV/Excel file here (only needed once). After that, use the tabs to explore or chat.</p>
+            <div class="row">
+              <input id="fileInput" type="file" class="input" aria-label="Choose a CSV or Excel file" accept=".csv,.xlsx,.xls" />
+              <button id="uploadBtn" class="btn primary">Upload & Analyze</button>
+            </div>
+            <p id="statusLine" class="muted small" style="margin-top:10px;">No dataset loaded.</p>
+            <p id="errorBox" class="error hidden"></p>
+          </div>
+          <div>
+            <label class="label" for="datasetSelect">Active dataset</label>
+            <div class="row"><select id="datasetSelect" class="input"></select><button id="refreshBtn" class="btn ghost">Refresh</button></div>
+          </div>
+        </section>
+
+        <div class="meta-grid">
+          <div class="meta-card"><span class="meta-label">Rows</span><span class="meta-value" id="mRows">-</span></div>
+          <div class="meta-card"><span class="meta-label">Columns</span><span class="meta-value" id="mCols">-</span></div>
+          <div class="meta-card"><span class="meta-label">Missing cells</span><span class="meta-value" id="mMissing">-</span></div>
+          <div class="meta-card"><span class="meta-label">Duplicates</span><span class="meta-value" id="mDup">-</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><h3>Data preview</h3><span id="previewInfo" class="muted small"></span></div><div class="table-wrap"><table id="previewTable"><thead></thead><tbody></tbody></table></div></div>
+          <div class="panel"><div class="panel-head"><h3>Columns</h3><span class="muted small">Types & missingness</span></div><div class="table-wrap"><table id="columnsTable"><thead><tr><th>Column</th><th>Type</th><th>Kind</th><th>Missing %</th><th>Unique</th></tr></thead><tbody></tbody></table></div></div>
+        </div>
+      </section>
+
+      <section id="tab-quality" class="tab">
+        <div class="panel bare"><div class="panel-head"><h3>Data quality charts</h3><span class="muted small">Missing values and quality overview</span></div><div id="chartsQuality" class="charts-grid"></div></div>
+        <div class="panel"><div class="panel-head"><h3>Missing values by column</h3></div><div class="table-wrap"><table id="missingTable"><thead><tr><th>Column</th><th>Missing</th><th>Missing %</th></tr></thead><tbody></tbody></table></div></div>
+      </section>
+
+      <section id="tab-charts" class="tab">
+        <div class="panel bare chart-panel">
+          <div class="panel-head chart-panel-head">
+            <div>
+              <h3>Analytics charts</h3>
+              <p class="muted small" style="margin:4px 0 0;">Auto-selected visualizations based on your dataset (distributions, categories, relationships, trends, outliers).</p>
+            </div>
+            <div class="chart-controls">
+              <span id="chartCountBadge" class="dataset-pill">0 charts</span>
+            </div>
+          </div>
+          <div class="chart-filters">
+            <button class="filter-chip active" data-chart-filter="all">All</button>
+            <button class="filter-chip" data-chart-filter="distribution">Distribution</button>
+            <button class="filter-chip" data-chart-filter="categorical">Categorical</button>
+            <button class="filter-chip" data-chart-filter="relationships">Relationships</button>
+            <button class="filter-chip" data-chart-filter="correlation">Correlation</button>
+            <button class="filter-chip" data-chart-filter="timeseries">Time Series</button>
+            <button class="filter-chip" data-chart-filter="outliers">Outliers</button>
+          </div>
+          <div id="chartsMain" class="charts-grid"></div>
+        </div>
+      </section>
+
+      <!-- Chart modal -->
+      <div id="chartModal" class="modal hidden" aria-hidden="true">
+        <div id="chartModalBackdrop" class="modal-backdrop"></div>
+        <div class="modal-card">
+          <div class="modal-head">
+            <div>
+              <h3 id="chartModalTitle">Chart</h3>
+              <p id="chartModalNote" class="muted small" style="margin:4px 0 0;"></p>
+            </div>
+            <button id="chartModalClose" class="btn ghost">Close</button>
+          </div>
+          <div id="chartModalPlot" class="modal-plot"></div>
+        </div>
+      </div>
+
+      <section id="tab-insights" class="tab">
+        <div class="panel bare insights-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Automated insights</h3>
+              <p class="muted small" style="margin:4px 0 0;">Evidence-based findings from your dataset (quality checks, patterns, anomalies, and recommendations).</p>
+            </div>
+          </div>
+          <div id="insightsList"></div>
+        </div>
+      </section>
+
+      <section id="tab-chat" class="tab">
+        <div class="panel chat-panel">
+          <div class="panel-head"><h3>AI Chat</h3><span class="muted small">Ask anything about the selected dataset (summary, issues, trends, specific questions)</span></div>
+          <div id="chatLog" class="chat-log"></div>
+          <div class="row"><input id="chatInput" class="input" aria-label="Ask a question about this dataset" placeholder="Ask anything about this dataset..." /><button id="chatSendBtn" class="btn primary">Send</button></div>
+          <p class="muted small" style="margin-top:10px;">Examples: "Give me a summary", "What are the main data quality issues?", "Which category has the highest sales?"</p>
+        </div>
+        <div id="chatResult" class="panel hidden"></div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+# ===== secrets =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ===== python =====
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# ===== caches =====
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+
+# ===== local data (rebuildable / user uploads) =====
+/data/
+/apps/api/app/data/
+apps/web/data/uploads/*
+apps/web/data/reports.db
+apps/web/data/*.db
+*.sqlite
+*.db-journal
+
+# ===== generated output =====
+logs/
+*.log
+reports/
+outputs/
+
+# ===== one-off scratch scripts =====
+_patch.py
+_patch_*.py
+_smoke.py
+_smoke*.py
+
+# ===== editor / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
